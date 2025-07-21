@@ -1,6 +1,8 @@
 // Automatic FlutterFlow imports
+import 'package:faceitstats/service/faceit_api.dart';
+import 'package:faceitstats/service/saved_data.dart';
+
 import '/backend/schema/structs/index.dart';
-import '/backend/schema/enums/enums.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'index.dart'; // Imports other custom actions
@@ -10,5 +12,5 @@ import 'package:flutter/material.dart';
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
 Future firstInit() async {
-  //todo Add your function code here!
+  SavedData.friends = await FaceitApi.getFriendsInfo();
 }
