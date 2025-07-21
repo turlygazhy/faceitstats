@@ -53,6 +53,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: HomePageWidget.routeName,
           path: HomePageWidget.routePath,
           builder: (context, params) => HomePageWidget(),
+        ),
+        FFRoute(
+          name: LoadingPageWidget.routeName,
+          path: LoadingPageWidget.routePath,
+          builder: (context, params) => LoadingPageWidget(),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
