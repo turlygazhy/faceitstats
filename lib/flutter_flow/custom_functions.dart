@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:faceitstats/service/saved_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +12,7 @@ import 'uploaded_file.dart';
 import '/backend/schema/structs/index.dart';
 
 List<PlayerInfoStruct> getFriendsInfo() {
-  return []; //todo
+  return SavedData.friends;
 }
 
 String makePercent(double percentDouble) {
