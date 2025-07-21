@@ -16,5 +16,5 @@ List<PlayerInfoStruct> getFriendsInfo() {
 }
 
 String makePercent(double percentDouble) {
-  return "//todo";
+  return '${(percentDouble * 100).round()}%';
 }
