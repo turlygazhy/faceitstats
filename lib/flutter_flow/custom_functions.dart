@@ -13,3 +13,7 @@ import '/backend/schema/structs/index.dart';
 List<PlayerInfoStruct> getFriendsInfo() {
   return []; //todo
 }
+
+String makePercent(double percentDouble) {
+  return "//todo";
+}
