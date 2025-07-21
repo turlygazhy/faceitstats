@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:faceitstats/service/saved_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -10,11 +9,12 @@ import 'lat_lng.dart';
 import 'place.dart';
 import 'uploaded_file.dart';
 import '/backend/schema/structs/index.dart';
+import '/backend/schema/enums/enums.dart';
 
-List<PlayerInfoStruct> getFriendsInfo() {
-  return SavedData.friends;
+List<PlayerInfoStruct> getFriendsInfo(SortedBy sortBy) {
+  return []; //todo
 }
 
 String makePercent(double percentDouble) {
-  return '${(percentDouble * 100).round()}%';
+  return "//todo";
 }
