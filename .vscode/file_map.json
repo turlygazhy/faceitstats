@@ -4,7 +4,7 @@
     "new_identifier_name": "CustomFunctions",
     "type": "F",
     "is_deleted": false,
-    "current_checksum": "1bf5d3304ce7898efc341dd1098792aa97ce092b2f72f68dc73208c8d7c6be9b",
+    "current_checksum": "edd9628e51818c38ef70a50ba8395b3e8ad4a0187338544e60e9d59e168f85a1",
     "original_checksum": "6032846bc4c6440df2a4ae279511d3c594efbda34bf50fec1d75ae4afca1b795"
   },
   "pubspec.yaml": {
@@ -14,5 +14,12 @@
     "is_deleted": false,
     "current_checksum": "346fa7f7435450728d4b2374d8caabb98327465a4f6d7da7f1f242f506f885b8",
     "original_checksum": "346fa7f7435450728d4b2374d8caabb98327465a4f6d7da7f1f242f506f885b8"
+  },
+  "first_init.dart": {
+    "old_identifier_name": "firstInit",
+    "new_identifier_name": "firstInit",
+    "type": "A",
+    "is_deleted": false,
+    "current_checksum": "ded475f15d7b81a1ab03116c06445f8408720de464ef782e558408cc5bca8479"
   }
 }
