@@ -1,3 +1,5 @@
+import 'package:faceitstats/backend/schema/structs/player_info_struct.dart';
+
 class SavedData {
-  static List<String> friends = [];
+  static List<PlayerInfoStruct> friends = [];
 }
