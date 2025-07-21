@@ -87,7 +87,7 @@ class _HomePageWidgetState extends State<HomePageWidget> {
                 ),
                 child: Builder(
                   builder: (context) {
-                    final playerInfo = functions.getPlayerInfo().toList();
+                    final playerInfo = functions.getFriendsInfo().toList();
 
                     return FlutterFlowDataTable<PlayerInfoStruct>(
                       controller: _model.paginatedDataTableController,
