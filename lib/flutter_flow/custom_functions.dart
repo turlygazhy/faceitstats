@@ -10,6 +10,6 @@ import 'place.dart';
 import 'uploaded_file.dart';
 import '/backend/schema/structs/index.dart';
 
-List<PlayerInfoStruct> getPlayerInfo() {
+List<PlayerInfoStruct> getFriendsInfo() {
   return []; //todo
 }
