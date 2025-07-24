@@ -5,6 +5,7 @@ import 'package:faceitstats/backend/schema/structs/match_details.dart';
 import 'dart:convert'; // Added for jsonDecode
 import 'package:http/http.dart' as http; // Added for http
 import 'package:faceitstats/service/saved_data.dart';
+import 'package:faceitstats/service/stats_helper.dart';
 
 class VotingPage extends StatefulWidget {
   const VotingPage({super.key});
@@ -215,6 +216,37 @@ class _VotingPageState extends State<VotingPage> {
                             enemyTeamPlayers = players;
                           }
                         }
+
+                        // Radar values calculation
+                        final statsHelper = StatsHelper();
+                        double calcRadarValue(List<String> players, String map) {
+                          double sum = 0;
+                          int count = 0;
+                          for (final player in players) {
+                            final mapStats = _playerMapStatsCache[player]?[map];
+                            if (mapStats != null) {
+                              final winRate = (mapStats['winrate'] ?? 0.0) * 100.0;
+                              final matches = mapStats['matches'] ?? 0;
+                              sum += statsHelper.evaluatePlayerStrength(winRate: winRate, matches: matches);
+                              count++;
+                            }
+                          }
+                          return count > 0 ? sum / count : 0.0;
+                        }
+
+                        // Radar values for all maps (for this team)
+                        final myTeamRadarValues = maps.map((m) {
+                          final value = calcRadarValue(myTeamPlayers, m);
+                          print('LOG: Команда $myTeamName, карта $m, сила $value');
+                          return value;
+                        }).toList();
+                        final enemyTeamRadarValues = maps.map((m) {
+                          final value = calcRadarValue(enemyTeamPlayers, m);
+                          print('LOG: Команда $enemyTeamName, карта $m, сила $value');
+                          return value;
+                        }).toList();
+                        final allRadarValues = [...myTeamRadarValues, ...enemyTeamRadarValues];
+                        final radarMax = allRadarValues.isNotEmpty ? allRadarValues.reduce((a, b) => a > b ? a : b) : 1.0;
 
                         // Подсчёт средних значений для своей команды
                         num myTeamTotalGames = 0;
