@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:faceitstats/service/faceit_api.dart';
 
 class VotingPage extends StatefulWidget {
   const VotingPage({super.key});
@@ -13,9 +14,26 @@ class VotingPage extends StatefulWidget {
 class _VotingPageState extends State<VotingPage> {
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text('Voting Page'),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Voting Page')),
+      body: FutureBuilder<String>(
+        future: FaceitApi.getLastMatchDetails(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Ошибка: \n${snapshot.error}'));
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              snapshot.data ?? '',
+              softWrap: true,
+              style: const TextStyle(fontSize: 14, fontFamily: 'monospace'),
+            ),
+          );
+        },
       ),
     );
   }

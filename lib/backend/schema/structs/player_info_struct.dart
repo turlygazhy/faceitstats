@@ -16,13 +16,21 @@ class PlayerInfoStruct extends BaseStruct {
     double? winRate,
     double? kd,
     double? averageKills,
-  })  : _nick = nick,
+  })  : _id = id,
+        _nick = nick,
         _lvl = lvl,
         _elo = elo,
         _matches = matches,
         _winRate = winRate,
         _kd = kd,
         _averageKills = averageKills;
+
+  // "id" field.
+  String? _id;
+  String get id => _id ?? '';
+  set id(String? val) => _id = val;
+
+  bool hasId() => _id != null;
 
   // "nick" field.
   String? _nick;
