@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 
 class PlayerInfoStruct extends BaseStruct {
   PlayerInfoStruct({
+    String? id,
     String? nick,
     int? lvl,
     int? elo,
