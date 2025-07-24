@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:faceitstats/service/faceit_api.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:faceitstats/backend/schema/structs/match_details.dart';
 
 class VotingPage extends StatefulWidget {
   const VotingPage({super.key});
@@ -65,99 +66,120 @@ class _VotingPageState extends State<VotingPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Предпросмотр матча')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Название матча
-            Text(
-              matchName,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 24),
-            // Radar Chart
-            SizedBox(
-              height: 300,
-              child: RadarChart(
-                RadarChartData(
-                  dataSets: [
-                    RadarDataSet(
-                      fillColor: Colors.blue.withOpacity(0.3),
-                      borderColor: Colors.blue,
-                      entryRadius: 2,
-                      dataEntries: myTeamWinrates
-                          .map((e) => RadarEntry(value: e))
-                          .toList(),
-                      borderWidth: 3,
+      body: FutureBuilder<MatchDetails>(
+        future: FaceitApi.getLastMatchDetails(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Ошибка: \n ${snapshot.error}'));
+          }
+          final match = snapshot.data!;
+          final matchName = match.teams.length == 2
+              ? '${match.teams[0]} vs ${match.teams[1]}'
+              : 'Матч';
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Название матча
+                Text(
+                  matchName,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  match.status,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18, color: Colors.grey),
+                ),
+                const SizedBox(height: 24),
+                // Radar Chart
+                SizedBox(
+                  height: 300,
+                  child: RadarChart(
+                    RadarChartData(
+                      dataSets: [
+                        RadarDataSet(
+                          fillColor: Colors.blue.withOpacity(0.3),
+                          borderColor: Colors.blue,
+                          entryRadius: 2,
+                          dataEntries: myTeamWinrates
+                              .map((e) => RadarEntry(value: e))
+                              .toList(),
+                          borderWidth: 3,
+                        ),
+                        RadarDataSet(
+                          fillColor: Colors.red.withOpacity(0.3),
+                          borderColor: Colors.red,
+                          entryRadius: 2,
+                          dataEntries: enemyTeamWinrates
+                              .map((e) => RadarEntry(value: e))
+                              .toList(),
+                          borderWidth: 3,
+                        ),
+                      ],
+                      radarBackgroundColor: Colors.transparent,
+                      radarBorderData: const BorderSide(color: Colors.grey),
+                      titleTextStyle: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                      getTitle: (index, angle) =>
+                          RadarChartTitle(text: maps[index]),
+                      tickCount: 5,
+                      ticksTextStyle:
+                          const TextStyle(fontSize: 12, color: Colors.grey),
+                      tickBorderData: const BorderSide(color: Colors.grey),
+                      gridBorderData: const BorderSide(color: Colors.grey),
                     ),
-                    RadarDataSet(
-                      fillColor: Colors.red.withOpacity(0.3),
-                      borderColor: Colors.red,
-                      entryRadius: 2,
-                      dataEntries: enemyTeamWinrates
-                          .map((e) => RadarEntry(value: e))
-                          .toList(),
-                      borderWidth: 3,
+                    swapAnimationDuration: const Duration(milliseconds: 400),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _legendDot(Colors.blue),
+                    const SizedBox(width: 4),
+                    const Text('Твоя команда'),
+                    const SizedBox(width: 16),
+                    _legendDot(Colors.red),
+                    const SizedBox(width: 4),
+                    const Text('Соперник'),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                // Блоки с информацией о командах
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Твоя команда
+                    Expanded(
+                      child: _teamBlock(
+                        title: 'Твоя команда',
+                        color: Colors.blue,
+                        teamWinrate: myTeamWinrates[0],
+                        players: myTeamPlayers,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Команда соперника
+                    Expanded(
+                      child: _teamBlock(
+                        title: 'Соперник',
+                        color: Colors.red,
+                        teamWinrate: enemyTeamWinrates[0],
+                        players: enemyTeamPlayers,
+                      ),
                     ),
                   ],
-                  radarBackgroundColor: Colors.transparent,
-                  radarBorderData: const BorderSide(color: Colors.grey),
-                  titleTextStyle: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
-                  getTitle: (index, angle) =>
-                      RadarChartTitle(text: maps[index]),
-                  tickCount: 5,
-                  ticksTextStyle:
-                      const TextStyle(fontSize: 12, color: Colors.grey),
-                  tickBorderData: const BorderSide(color: Colors.grey),
-                  gridBorderData: const BorderSide(color: Colors.grey),
-                ),
-                swapAnimationDuration: const Duration(milliseconds: 400),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _legendDot(Colors.blue),
-                const SizedBox(width: 4),
-                const Text('Твоя команда'),
-                const SizedBox(width: 16),
-                _legendDot(Colors.red),
-                const SizedBox(width: 4),
-                const Text('Соперник'),
-              ],
-            ),
-            const SizedBox(height: 24),
-            // Блоки с информацией о командах
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Твоя команда
-                Expanded(
-                  child: _teamBlock(
-                    title: 'Твоя команда',
-                    color: Colors.blue,
-                    teamWinrate: myTeamWinrates[0],
-                    players: myTeamPlayers,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                // Команда соперника
-                Expanded(
-                  child: _teamBlock(
-                    title: 'Соперник',
-                    color: Colors.red,
-                    teamWinrate: enemyTeamWinrates[0],
-                    players: enemyTeamPlayers,
-                  ),
                 ),
               ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
