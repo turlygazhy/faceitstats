@@ -151,173 +151,267 @@ class _VotingPageState extends State<VotingPage> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                // --- Новый блок: статистика по картам для обеих команд ---
+                // --- Новый блок: командная инфо всегда видна, игроки — экспандабл ---
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: List.generate(maps.length, (i) {
                     final mapName = maps[i];
                     // Примерные данные для команд
                     final myTeamGames = 10 + i * 2;
-                    final myTeamWinrate = (0.55 + i * 0.03).clamp(0.0, 1.0);
+                    final myTeamWins = 6 + i;
+                    final myTeamWinrate = myTeamGames > 0 ? myTeamWins / myTeamGames : 0.0;
                     final enemyTeamGames = 12 + i * 2;
-                    final enemyTeamWinrate = (0.50 + i * 0.04).clamp(0.0, 1.0);
+                    final enemyTeamWins = 8 + i;
+                    final enemyTeamWinrate = enemyTeamGames > 0 ? enemyTeamWins / enemyTeamGames : 0.0;
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            mapName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
                           Row(
                             children: [
-                              // Твоя команда
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.withOpacity(0.08),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.blue, width: 1),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text('Твоя команда', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
-                                      const SizedBox(height: 4),
-                                      Text('Матчей: $myTeamGames'),
-                                      Text('Winrate: ${(myTeamWinrate * 100).toStringAsFixed(1)}%'),
-                                      const SizedBox(height: 8),
-                                      // Таблица по игрокам
-                                      Table(
-                                        columnWidths: const {
-                                          0: FlexColumnWidth(2),
-                                          1: FlexColumnWidth(2),
-                                          2: FlexColumnWidth(2),
-                                        },
-                                        border: TableBorder.all(color: Colors.blue, width: 0.5),
-                                        children: [
-                                          TableRow(
-                                            decoration: const BoxDecoration(color: Color(0xFFE3F2FD)),
-                                            children: [
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                            ],
-                                          ),
-                                          ...List.generate(5, (idx) {
-                                            // Примерные данные игроков
-                                            final player = 'Player${idx + 1}';
-                                            final games = 5 + idx + i;
-                                            final winrate = (0.5 + 0.05 * idx + 0.01 * i).clamp(0.0, 1.0);
-                                            return TableRow(
-                                              children: [
-                                                Padding(
-                                                  padding: EdgeInsets.all(4),
-                                                  child: Text(player),
-                                                ),
-                                                Padding(
-                                                  padding: EdgeInsets.all(4),
-                                                  child: Text(games.toString()),
-                                                ),
-                                                Padding(
-                                                  padding: EdgeInsets.all(4),
-                                                  child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                              Icon(Icons.map, color: Colors.grey[700], size: 20),
+                              const SizedBox(width: 6),
+                              Text(
+                                mapName,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                               ),
-                              const SizedBox(width: 12),
-                              // Соперник
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.withOpacity(0.08),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.red, width: 1),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Table(
+                            border: TableBorder.all(color: Colors.grey.shade300, width: 1),
+                            columnWidths: const {
+                              0: FlexColumnWidth(2),
+                              1: FlexColumnWidth(3),
+                              2: FlexColumnWidth(3),
+                            },
+                            children: [
+                              TableRow(
+                                decoration: BoxDecoration(color: Colors.grey[100]),
+                                children: [
+                                  const SizedBox(),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    color: Colors.blue.withOpacity(0.15),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.groups, color: Colors.blue, size: 18),
+                                        const SizedBox(width: 4),
+                                        const Text('Моя команда', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                                      ],
+                                    ),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text('Соперник', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-                                      const SizedBox(height: 4),
-                                      Text('Матчей: $enemyTeamGames'),
-                                      Text('Winrate: ${(enemyTeamWinrate * 100).toStringAsFixed(1)}%'),
-                                      const SizedBox(height: 8),
-                                      // Таблица по игрокам соперника
-                                      Table(
-                                        columnWidths: const {
-                                          0: FlexColumnWidth(2),
-                                          1: FlexColumnWidth(2),
-                                          2: FlexColumnWidth(2),
-                                        },
-                                        border: TableBorder.all(color: Colors.red, width: 0.5),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    color: Colors.red.withOpacity(0.15),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.groups, color: Colors.red, size: 18),
+                                        const SizedBox(width: 4),
+                                        const Text('Соперник', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              TableRow(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    child: const Text('Игры в среднем', style: TextStyle(fontWeight: FontWeight.w500)),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: Colors.blue.withOpacity(0.08),
+                                    child: Text('$myTeamGames', textAlign: TextAlign.center),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: Colors.red.withOpacity(0.08),
+                                    child: Text('$enemyTeamGames', textAlign: TextAlign.center),
+                                  ),
+                                ],
+                              ),
+                              TableRow(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    child: const Text('Побед', style: TextStyle(fontWeight: FontWeight.w500)),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: Colors.blue.withOpacity(0.08),
+                                    child: RichText(
+                                      textAlign: TextAlign.center,
+                                      text: TextSpan(
+                                        style: const TextStyle(color: Colors.black),
                                         children: [
-                                          TableRow(
-                                            decoration: const BoxDecoration(color: Color(0xFFFFEBEE)),
-                                            children: [
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsets.all(4),
-                                                child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
-                                              ),
-                                            ],
+                                          TextSpan(text: '$myTeamWins '),
+                                          TextSpan(
+                                            text: '(${(myTeamWinrate * 100).toStringAsFixed(1)}%)',
+                                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
                                           ),
-                                          ...List.generate(5, (idx) {
-                                            // Примерные данные игроков соперника
-                                            final player = 'Enemy${idx + 1}';
-                                            final games = 6 + idx + i;
-                                            final winrate = (0.48 + 0.04 * idx + 0.01 * i).clamp(0.0, 1.0);
-                                            return TableRow(
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: Colors.red.withOpacity(0.08),
+                                    child: RichText(
+                                      textAlign: TextAlign.center,
+                                      text: TextSpan(
+                                        style: const TextStyle(color: Colors.black),
+                                        children: [
+                                          TextSpan(text: '$enemyTeamWins '),
+                                          TextSpan(
+                                            text: '(${(enemyTeamWinrate * 100).toStringAsFixed(1)}%)',
+                                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          // Экспандабл: игроки
+                          ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            title: Row(
+                              children: [
+                                Icon(Icons.person, color: Colors.grey[600], size: 18),
+                                const SizedBox(width: 6),
+                                const Text('Статистика по игрокам', style: TextStyle(fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                            children: [
+                              Row(
+                                children: [
+                                  // Моя команда
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('Моя команда', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                                        const SizedBox(height: 4),
+                                        Table(
+                                          columnWidths: const {
+                                            0: FlexColumnWidth(2),
+                                            1: FlexColumnWidth(2),
+                                            2: FlexColumnWidth(2),
+                                          },
+                                          border: TableBorder.all(color: Colors.blue, width: 0.5),
+                                          children: [
+                                            TableRow(
+                                              decoration: const BoxDecoration(color: Color(0xFFE3F2FD)),
                                               children: [
                                                 Padding(
                                                   padding: EdgeInsets.all(4),
-                                                  child: Text(player),
+                                                  child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
                                                 ),
                                                 Padding(
                                                   padding: EdgeInsets.all(4),
-                                                  child: Text(games.toString()),
+                                                  child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
                                                 ),
                                                 Padding(
                                                   padding: EdgeInsets.all(4),
-                                                  child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
+                                                  child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
                                                 ),
                                               ],
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ],
+                                            ),
+                                            ...List.generate(5, (idx) {
+                                              // Примерные данные игроков
+                                              final player = 'Player${idx + 1}';
+                                              final games = 5 + idx + i;
+                                              final winrate = (0.5 + 0.05 * idx + 0.01 * i).clamp(0.0, 1.0);
+                                              return TableRow(
+                                                children: [
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text(player),
+                                                  ),
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text(games.toString()),
+                                                  ),
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
+                                                  ),
+                                                ],
+                                              );
+                                            }),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  // Соперник
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('Соперник', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                        const SizedBox(height: 4),
+                                        Table(
+                                          columnWidths: const {
+                                            0: FlexColumnWidth(2),
+                                            1: FlexColumnWidth(2),
+                                            2: FlexColumnWidth(2),
+                                          },
+                                          border: TableBorder.all(color: Colors.red, width: 0.5),
+                                          children: [
+                                            TableRow(
+                                              decoration: const BoxDecoration(color: Color(0xFFFFEBEE)),
+                                              children: [
+                                                Padding(
+                                                  padding: EdgeInsets.all(4),
+                                                  child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                ),
+                                                Padding(
+                                                  padding: EdgeInsets.all(4),
+                                                  child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                ),
+                                                Padding(
+                                                  padding: EdgeInsets.all(4),
+                                                  child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                ),
+                                              ],
+                                            ),
+                                            ...List.generate(5, (idx) {
+                                              // Примерные данные игроков соперника
+                                              final player = 'Enemy${idx + 1}';
+                                              final games = 6 + idx + i;
+                                              final winrate = (0.48 + 0.04 * idx + 0.01 * i).clamp(0.0, 1.0);
+                                              return TableRow(
+                                                children: [
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text(player),
+                                                  ),
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text(games.toString()),
+                                                  ),
+                                                  Padding(
+                                                    padding: EdgeInsets.all(4),
+                                                    child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
+                                                  ),
+                                                ],
+                                              );
+                                            }),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
