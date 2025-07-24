@@ -163,6 +163,11 @@ class _VotingPageState extends State<VotingPage> {
                     final enemyTeamGames = 12 + i * 2;
                     final enemyTeamWins = 8 + i;
                     final enemyTeamWinrate = enemyTeamGames > 0 ? enemyTeamWins / enemyTeamGames : 0.0;
+                    // Получаем реальные списки игроков
+                    final myTeamName = match.teams.isNotEmpty ? match.teams[0] : '';
+                    final enemyTeamName = match.teams.length > 1 ? match.teams[1] : '';
+                    final myTeamPlayers = match.teamPlayers[myTeamName] ?? [];
+                    final enemyTeamPlayers = match.teamPlayers[enemyTeamName] ?? [];
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Column(
@@ -297,7 +302,7 @@ class _VotingPageState extends State<VotingPage> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Моя команда', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                                        Text(myTeamName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
                                         const SizedBox(height: 4),
                                         Table(
                                           columnWidths: const {
@@ -324,11 +329,8 @@ class _VotingPageState extends State<VotingPage> {
                                                 ),
                                               ],
                                             ),
-                                            ...List.generate(5, (idx) {
-                                              // Примерные данные игроков
-                                              final player = 'Player${idx + 1}';
-                                              final games = 5 + idx + i;
-                                              final winrate = (0.5 + 0.05 * idx + 0.01 * i).clamp(0.0, 1.0);
+                                            ...myTeamPlayers.map((player) {
+                                              // Здесь можно добавить реальные данные по матчам и winrate, если появятся
                                               return TableRow(
                                                 children: [
                                                   Padding(
@@ -337,11 +339,11 @@ class _VotingPageState extends State<VotingPage> {
                                                   ),
                                                   Padding(
                                                     padding: EdgeInsets.all(4),
-                                                    child: Text(games.toString()),
+                                                    child: Text('-'),
                                                   ),
                                                   Padding(
                                                     padding: EdgeInsets.all(4),
-                                                    child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
+                                                    child: Text('-'),
                                                   ),
                                                 ],
                                               );
@@ -357,7 +359,7 @@ class _VotingPageState extends State<VotingPage> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text('Соперник', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                        Text(enemyTeamName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
                                         const SizedBox(height: 4),
                                         Table(
                                           columnWidths: const {
@@ -384,11 +386,7 @@ class _VotingPageState extends State<VotingPage> {
                                                 ),
                                               ],
                                             ),
-                                            ...List.generate(5, (idx) {
-                                              // Примерные данные игроков соперника
-                                              final player = 'Enemy${idx + 1}';
-                                              final games = 6 + idx + i;
-                                              final winrate = (0.48 + 0.04 * idx + 0.01 * i).clamp(0.0, 1.0);
+                                            ...enemyTeamPlayers.map((player) {
                                               return TableRow(
                                                 children: [
                                                   Padding(
@@ -397,11 +395,11 @@ class _VotingPageState extends State<VotingPage> {
                                                   ),
                                                   Padding(
                                                     padding: EdgeInsets.all(4),
-                                                    child: Text(games.toString()),
+                                                    child: Text('-'),
                                                   ),
                                                   Padding(
                                                     padding: EdgeInsets.all(4),
-                                                    child: Text('${(winrate * 100).toStringAsFixed(1)}%'),
+                                                    child: Text('-'),
                                                   ),
                                                 ],
                                               );

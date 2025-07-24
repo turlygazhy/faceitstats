@@ -109,6 +109,15 @@ class FaceitApi {
     } else {
       status = '';
     }
+    // Получаем список игроков по командам
+    Map<String, List<String>> teamPlayers = {};
+    if (teamsRaw is Map) {
+      teamsRaw.forEach((key, value) {
+        final teamName = value['name'] as String? ?? key;
+        final players = (value['roster'] as List?)?.map((p) => p['nickname'] as String? ?? '').toList() ?? [];
+        teamPlayers[teamName] = players;
+      });
+    }
     return MatchDetails(
       id: lastMatchId,
       map: map[0],
@@ -117,6 +126,7 @@ class FaceitApi {
       date: date,
       playerStats: {},
       status: status,
+      teamPlayers: teamPlayers,
     );
   }
 

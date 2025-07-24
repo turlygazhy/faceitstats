@@ -6,6 +6,7 @@ class MatchDetails {
   final DateTime date;
   final Map<String, dynamic> playerStats;
   final String status;
+  final Map<String, List<String>> teamPlayers;
 
   MatchDetails({
     required this.id,
@@ -15,6 +16,7 @@ class MatchDetails {
     required this.date,
     required this.playerStats,
     required this.status,
+    required this.teamPlayers,
   });
 
   factory MatchDetails.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class MatchDetails {
       date: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),
       playerStats: json['playerStats'] ?? {},
       status: json['status'] ?? '',
+      teamPlayers: (json['teamPlayers'] as Map?)?.map((k, v) => MapEntry(k as String, List<String>.from(v))) ?? {},
     );
   }
 }
