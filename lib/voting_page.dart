@@ -28,46 +28,10 @@ class _VotingPageState extends State<VotingPage> {
     'Ancient',
     'Train'
   ];
-  final List<double> myTeamWinrates = [
-    0.62,
-    0.55,
-    0.48,
-    0.51,
-    0.44,
-    0.53,
-    0.49
-  ];
-  final List<double> enemyTeamWinrates = [
-    0.58,
-    0.60,
-    0.50,
-    0.47,
-    0.52,
-    0.48,
-    0.54
-  ];
-  final List<Map<String, dynamic>> myTeamPlayers = [
-    {'nick': 'Player1', 'winrate': 0.65},
-    {'nick': 'Player2', 'winrate': 0.60},
-    {'nick': 'Player3', 'winrate': 0.55},
-    {'nick': 'Player4', 'winrate': 0.50},
-    {'nick': 'Player5', 'winrate': 0.70},
-    {'nick': 'Player6', 'winrate': 0.58},
-    {'nick': 'Player7', 'winrate': 0.61},
-  ];
-  final List<Map<String, dynamic>> enemyTeamPlayers = [
-    {'nick': 'Enemy1', 'winrate': 0.60},
-    {'nick': 'Enemy2', 'winrate': 0.62},
-    {'nick': 'Enemy3', 'winrate': 0.58},
-    {'nick': 'Enemy4', 'winrate': 0.55},
-    {'nick': 'Enemy5', 'winrate': 0.65},
-    {'nick': 'Enemy6', 'winrate': 0.57},
-    {'nick': 'Enemy7', 'winrate': 0.63},
-  ];
-  final String matchName = 'my_team vs enemy_team';
 
   // Кэш для статистики по игрокам: {nickname: {map: {matches, winrate}}}
-  final Map<String, Map<String, Map<String, dynamic>>> _playerMapStatsCache = {};
+  final Map<String, Map<String, Map<String, dynamic>>> _playerMapStatsCache =
+      {};
 
   Future<void> _loadPlayerStats(List<String> allPlayers) async {
     for (final nick in allPlayers) {
@@ -76,7 +40,9 @@ class _VotingPageState extends State<VotingPage> {
           // Получить player_id по нику (упрощённо, можно оптимизировать)
           final resp = await http.get(
             Uri.parse('https://open.faceit.com/data/v4/players?nickname=$nick'),
-            headers: {'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'},
+            headers: {
+              'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'
+            },
           );
           final body = jsonDecode(resp.body);
           final playerId = body['player_id'];
@@ -109,12 +75,23 @@ class _VotingPageState extends State<VotingPage> {
               ? '${match.teams[0]} vs ${match.teams[1]}'
               : 'Матч';
 
-          // Собираем всех игроков обеих команд
-          final myTeamName = match.teams.isNotEmpty ? match.teams[0] : '';
-          final enemyTeamName = match.teams.length > 1 ? match.teams[1] : '';
+          // Определяем команды и игроков
           final teamPlayersMap = match.teamPlayers ?? <String, List<String>>{};
-          final myTeamPlayers = teamPlayersMap[myTeamName] ?? [];
-          final enemyTeamPlayers = teamPlayersMap[enemyTeamName] ?? [];
+          String myTeamName = '';
+          String enemyTeamName = '';
+          List<String> myTeamPlayers = [];
+          List<String> enemyTeamPlayers = [];
+          final myNick = SavedData.playerInfo?.nick;
+          for (final team in match.teams) {
+            final players = teamPlayersMap[team] ?? [];
+            if (players.contains(myNick)) {
+              myTeamName = team;
+              myTeamPlayers = players;
+            } else {
+              enemyTeamName = team;
+              enemyTeamPlayers = players;
+            }
+          }
           final allPlayers = [...myTeamPlayers, ...enemyTeamPlayers];
 
           return FutureBuilder<void>(
@@ -123,6 +100,25 @@ class _VotingPageState extends State<VotingPage> {
               if (statsSnapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
+              // Radar values calculation
+              final statsHelper = StatsHelper();
+              double calcRadarValue(List<String> players, String map) {
+                double sum = 0;
+                int count = 0;
+                for (final player in players) {
+                  final mapStats = _playerMapStatsCache[player]?[map];
+                  if (mapStats != null) {
+                    final winRate = (mapStats['winrate'] ?? 0.0) * 100.0;
+                    final matches = mapStats['matches'] ?? 0;
+                    sum += statsHelper.evaluatePlayerStrength(winRate: winRate, matches: matches);
+                    count++;
+                  }
+                }
+                return count > 0 ? sum / count : 0.0;
+              }
+              final myTeamRadarValues = maps.map((m) => calcRadarValue(myTeamPlayers, m)).toList();
+              final enemyTeamRadarValues = maps.map((m) => calcRadarValue(enemyTeamPlayers, m)).toList();
+
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -132,7 +128,8 @@ class _VotingPageState extends State<VotingPage> {
                     Text(
                       matchName,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 32, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -151,7 +148,7 @@ class _VotingPageState extends State<VotingPage> {
                               fillColor: Colors.blue.withOpacity(0.3),
                               borderColor: Colors.blue,
                               entryRadius: 2,
-                              dataEntries: myTeamWinrates
+                              dataEntries: myTeamRadarValues
                                   .map((e) => RadarEntry(value: e))
                                   .toList(),
                               borderWidth: 3,
@@ -160,7 +157,7 @@ class _VotingPageState extends State<VotingPage> {
                               fillColor: Colors.red.withOpacity(0.3),
                               borderColor: Colors.red,
                               entryRadius: 2,
-                              dataEntries: enemyTeamWinrates
+                              dataEntries: enemyTeamRadarValues
                                   .map((e) => RadarEntry(value: e))
                                   .toList(),
                               borderWidth: 3,
@@ -178,7 +175,8 @@ class _VotingPageState extends State<VotingPage> {
                           tickBorderData: const BorderSide(color: Colors.grey),
                           gridBorderData: const BorderSide(color: Colors.grey),
                         ),
-                        swapAnimationDuration: const Duration(milliseconds: 400),
+                        swapAnimationDuration:
+                            const Duration(milliseconds: 400),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -219,15 +217,18 @@ class _VotingPageState extends State<VotingPage> {
 
                         // Radar values calculation
                         final statsHelper = StatsHelper();
-                        double calcRadarValue(List<String> players, String map) {
+                        double calcRadarValue(
+                            List<String> players, String map) {
                           double sum = 0;
                           int count = 0;
                           for (final player in players) {
                             final mapStats = _playerMapStatsCache[player]?[map];
                             if (mapStats != null) {
-                              final winRate = (mapStats['winrate'] ?? 0.0) * 100.0;
+                              final winRate =
+                                  (mapStats['winrate'] ?? 0.0) * 100.0;
                               final matches = mapStats['matches'] ?? 0;
-                              sum += statsHelper.evaluatePlayerStrength(winRate: winRate, matches: matches);
+                              sum += statsHelper.evaluatePlayerStrength(
+                                  winRate: winRate, matches: matches);
                               count++;
                             }
                           }
@@ -237,23 +238,31 @@ class _VotingPageState extends State<VotingPage> {
                         // Radar values for all maps (for this team)
                         final myTeamRadarValues = maps.map((m) {
                           final value = calcRadarValue(myTeamPlayers, m);
-                          print('LOG: Команда $myTeamName, карта $m, сила $value');
+                          print(
+                              'LOG: Команда $myTeamName, карта $m, сила $value');
                           return value;
                         }).toList();
                         final enemyTeamRadarValues = maps.map((m) {
                           final value = calcRadarValue(enemyTeamPlayers, m);
-                          print('LOG: Команда $enemyTeamName, карта $m, сила $value');
+                          print(
+                              'LOG: Команда $enemyTeamName, карта $m, сила $value');
                           return value;
                         }).toList();
-                        final allRadarValues = [...myTeamRadarValues, ...enemyTeamRadarValues];
-                        final radarMax = allRadarValues.isNotEmpty ? allRadarValues.reduce((a, b) => a > b ? a : b) : 1.0;
+                        final allRadarValues = [
+                          ...myTeamRadarValues,
+                          ...enemyTeamRadarValues
+                        ];
+                        final radarMax = allRadarValues.isNotEmpty
+                            ? allRadarValues.reduce((a, b) => a > b ? a : b)
+                            : 1.0;
 
                         // Подсчёт средних значений для своей команды
                         num myTeamTotalGames = 0;
                         num myTeamTotalWins = 0;
                         int myTeamPlayersWithStats = 0;
                         for (final player in myTeamPlayers) {
-                          final mapStats = _playerMapStatsCache[player]?[maps[i]];
+                          final mapStats =
+                              _playerMapStatsCache[player]?[maps[i]];
                           if (mapStats != null) {
                             final matches = mapStats['matches'] ?? 0;
                             final winrate = mapStats['winrate'] ?? 0.0;
@@ -262,16 +271,22 @@ class _VotingPageState extends State<VotingPage> {
                             myTeamPlayersWithStats++;
                           }
                         }
-                        final myTeamGames = myTeamPlayersWithStats > 0 ? (myTeamTotalGames / myTeamPlayersWithStats).toInt() : 0;
+                        final myTeamGames = myTeamPlayersWithStats > 0
+                            ? (myTeamTotalGames / myTeamPlayersWithStats)
+                                .toInt()
+                            : 0;
                         final myTeamWins = myTeamTotalWins.toInt();
-                        final myTeamWinrate = myTeamTotalGames > 0 ? myTeamTotalWins / myTeamTotalGames : 0.0;
+                        final myTeamWinrate = myTeamTotalGames > 0
+                            ? myTeamTotalWins / myTeamTotalGames
+                            : 0.0;
 
                         // Подсчёт средних значений для соперника
                         num enemyTeamTotalGames = 0;
                         num enemyTeamTotalWins = 0;
                         int enemyTeamPlayersWithStats = 0;
                         for (final player in enemyTeamPlayers) {
-                          final mapStats = _playerMapStatsCache[player]?[maps[i]];
+                          final mapStats =
+                              _playerMapStatsCache[player]?[maps[i]];
                           if (mapStats != null) {
                             final matches = mapStats['matches'] ?? 0;
                             final winrate = mapStats['winrate'] ?? 0.0;
@@ -280,9 +295,14 @@ class _VotingPageState extends State<VotingPage> {
                             enemyTeamPlayersWithStats++;
                           }
                         }
-                        final enemyTeamGames = enemyTeamPlayersWithStats > 0 ? (enemyTeamTotalGames / enemyTeamPlayersWithStats).toInt() : 0;
+                        final enemyTeamGames = enemyTeamPlayersWithStats > 0
+                            ? (enemyTeamTotalGames / enemyTeamPlayersWithStats)
+                                .toInt()
+                            : 0;
                         final enemyTeamWins = enemyTeamTotalWins.toInt();
-                        final enemyTeamWinrate = enemyTeamTotalGames > 0 ? enemyTeamTotalWins / enemyTeamTotalGames : 0.0;
+                        final enemyTeamWinrate = enemyTeamTotalGames > 0
+                            ? enemyTeamTotalWins / enemyTeamTotalGames
+                            : 0.0;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Column(
@@ -290,17 +310,21 @@ class _VotingPageState extends State<VotingPage> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(Icons.map, color: Colors.grey[700], size: 20),
+                                  Icon(Icons.map,
+                                      color: Colors.grey[700], size: 20),
                                   const SizedBox(width: 6),
                                   Text(
                                     mapName,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 20),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 8),
                               Table(
-                                border: TableBorder.all(color: Colors.grey.shade300, width: 1),
+                                border: TableBorder.all(
+                                    color: Colors.grey.shade300, width: 1),
                                 columnWidths: const {
                                   0: FlexColumnWidth(2),
                                   1: FlexColumnWidth(3),
@@ -308,30 +332,43 @@ class _VotingPageState extends State<VotingPage> {
                                 },
                                 children: [
                                   TableRow(
-                                    decoration: BoxDecoration(color: Colors.grey[100]),
+                                    decoration:
+                                        BoxDecoration(color: Colors.grey[100]),
                                     children: [
                                       const SizedBox(),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8),
                                         color: Colors.blue.withOpacity(0.15),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.groups, color: Colors.blue, size: 18),
+                                            Icon(Icons.groups,
+                                                color: Colors.blue, size: 18),
                                             const SizedBox(width: 4),
-                                            const Text('Моя команда', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                                            const Text('Моя команда',
+                                                style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.blue)),
                                           ],
                                         ),
                                       ),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8),
                                         color: Colors.red.withOpacity(0.15),
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
-                                            Icon(Icons.groups, color: Colors.red, size: 18),
+                                            Icon(Icons.groups,
+                                                color: Colors.red, size: 18),
                                             const SizedBox(width: 4),
-                                            const Text('Соперник', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                            const Text('Соперник',
+                                                style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.red)),
                                           ],
                                         ),
                                       ),
@@ -341,17 +378,21 @@ class _VotingPageState extends State<VotingPage> {
                                     children: [
                                       Container(
                                         padding: const EdgeInsets.all(8),
-                                        child: const Text('Игры в среднем', style: TextStyle(fontWeight: FontWeight.w500)),
+                                        child: const Text('Игры в среднем',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.w500)),
                                       ),
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         color: Colors.blue.withOpacity(0.08),
-                                        child: Text('$myTeamGames', textAlign: TextAlign.center),
+                                        child: Text('$myTeamGames',
+                                            textAlign: TextAlign.center),
                                       ),
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         color: Colors.red.withOpacity(0.08),
-                                        child: Text('$enemyTeamGames', textAlign: TextAlign.center),
+                                        child: Text('$enemyTeamGames',
+                                            textAlign: TextAlign.center),
                                       ),
                                     ],
                                   ),
@@ -359,7 +400,9 @@ class _VotingPageState extends State<VotingPage> {
                                     children: [
                                       Container(
                                         padding: const EdgeInsets.all(8),
-                                        child: const Text('Побед', style: TextStyle(fontWeight: FontWeight.w500)),
+                                        child: const Text('Побед',
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.w500)),
                                       ),
                                       Container(
                                         padding: const EdgeInsets.all(8),
@@ -367,12 +410,16 @@ class _VotingPageState extends State<VotingPage> {
                                         child: RichText(
                                           textAlign: TextAlign.center,
                                           text: TextSpan(
-                                            style: const TextStyle(color: Colors.black),
+                                            style: const TextStyle(
+                                                color: Colors.black),
                                             children: [
                                               TextSpan(text: '$myTeamWins '),
                                               TextSpan(
-                                                text: '(${(myTeamWinrate * 100).toStringAsFixed(1)}%)',
-                                                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                                                text:
+                                                    '(${(myTeamWinrate * 100).toStringAsFixed(1)}%)',
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.blue),
                                               ),
                                             ],
                                           ),
@@ -384,12 +431,16 @@ class _VotingPageState extends State<VotingPage> {
                                         child: RichText(
                                           textAlign: TextAlign.center,
                                           text: TextSpan(
-                                            style: const TextStyle(color: Colors.black),
+                                            style: const TextStyle(
+                                                color: Colors.black),
                                             children: [
                                               TextSpan(text: '$enemyTeamWins '),
                                               TextSpan(
-                                                text: '(${(enemyTeamWinrate * 100).toStringAsFixed(1)}%)',
-                                                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+                                                text:
+                                                    '(${(enemyTeamWinrate * 100).toStringAsFixed(1)}%)',
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.red),
                                               ),
                                             ],
                                           ),
@@ -404,9 +455,12 @@ class _VotingPageState extends State<VotingPage> {
                                 tilePadding: EdgeInsets.zero,
                                 title: Row(
                                   children: [
-                                    Icon(Icons.person, color: Colors.grey[600], size: 18),
+                                    Icon(Icons.person,
+                                        color: Colors.grey[600], size: 18),
                                     const SizedBox(width: 6),
-                                    const Text('Статистика по игрокам', style: TextStyle(fontWeight: FontWeight.w600)),
+                                    const Text('Статистика по игрокам',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w600)),
                                   ],
                                 ),
                                 children: [
@@ -415,9 +469,13 @@ class _VotingPageState extends State<VotingPage> {
                                       // Моя команда
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Text(myTeamName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                                            Text(myTeamName,
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.blue)),
                                             const SizedBox(height: 4),
                                             Table(
                                               columnWidths: const {
@@ -425,41 +483,73 @@ class _VotingPageState extends State<VotingPage> {
                                                 1: FlexColumnWidth(2),
                                                 2: FlexColumnWidth(2),
                                               },
-                                              border: TableBorder.all(color: Colors.blue, width: 0.5),
+                                              border: TableBorder.all(
+                                                  color: Colors.blue,
+                                                  width: 0.5),
                                               children: [
                                                 TableRow(
-                                                  decoration: const BoxDecoration(color: Color(0xFFE3F2FD)),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                          color: Color(
+                                                              0xFFE3F2FD)),
                                                   children: [
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Игрок',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Матчей',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Побед %',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                   ],
                                                 ),
                                                 ...myTeamPlayers.map((player) {
-                                                  final mapStats = _playerMapStatsCache[player]?[maps[i]];
-                                                  final games = mapStats?['matches']?.toString() ?? '-';
-                                                  final winrate = mapStats?['winrate'] != null ? '${(mapStats!['winrate'] * 100).toStringAsFixed(1)}%' : '-';
+                                                  final mapStats =
+                                                      _playerMapStatsCache[
+                                                          player]?[maps[i]];
+                                                  final games =
+                                                      mapStats?['matches']
+                                                              ?.toString() ??
+                                                          '-';
+                                                  final winrate = mapStats?[
+                                                              'winrate'] !=
+                                                          null
+                                                      ? '${(mapStats!['winrate'] * 100).toStringAsFixed(1)}%'
+                                                      : '-';
                                                   return TableRow(
                                                     children: [
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(player),
                                                       ),
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(games),
                                                       ),
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(winrate),
                                                       ),
                                                     ],
@@ -474,9 +564,13 @@ class _VotingPageState extends State<VotingPage> {
                                       // Соперник
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Text(enemyTeamName, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
+                                            Text(enemyTeamName,
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.red)),
                                             const SizedBox(height: 4),
                                             Table(
                                               columnWidths: const {
@@ -484,41 +578,74 @@ class _VotingPageState extends State<VotingPage> {
                                                 1: FlexColumnWidth(2),
                                                 2: FlexColumnWidth(2),
                                               },
-                                              border: TableBorder.all(color: Colors.red, width: 0.5),
+                                              border: TableBorder.all(
+                                                  color: Colors.red,
+                                                  width: 0.5),
                                               children: [
                                                 TableRow(
-                                                  decoration: const BoxDecoration(color: Color(0xFFFFEBEE)),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                          color: Color(
+                                                              0xFFFFEBEE)),
                                                   children: [
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Игрок', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Игрок',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Матчей', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Матчей',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                     Padding(
-                                                      padding: EdgeInsets.all(4),
-                                                      child: Text('Побед %', style: TextStyle(fontWeight: FontWeight.bold)),
+                                                      padding:
+                                                          EdgeInsets.all(4),
+                                                      child: Text('Побед %',
+                                                          style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold)),
                                                     ),
                                                   ],
                                                 ),
-                                                ...enemyTeamPlayers.map((player) {
-                                                  final mapStats = _playerMapStatsCache[player]?[maps[i]];
-                                                  final games = mapStats?['matches']?.toString() ?? '-';
-                                                  final winrate = mapStats?['winrate'] != null ? '${(mapStats!['winrate'] * 100).toStringAsFixed(1)}%' : '-';
+                                                ...enemyTeamPlayers
+                                                    .map((player) {
+                                                  final mapStats =
+                                                      _playerMapStatsCache[
+                                                          player]?[maps[i]];
+                                                  final games =
+                                                      mapStats?['matches']
+                                                              ?.toString() ??
+                                                          '-';
+                                                  final winrate = mapStats?[
+                                                              'winrate'] !=
+                                                          null
+                                                      ? '${(mapStats!['winrate'] * 100).toStringAsFixed(1)}%'
+                                                      : '-';
                                                   return TableRow(
                                                     children: [
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(player),
                                                       ),
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(games),
                                                       ),
                                                       Padding(
-                                                        padding: EdgeInsets.all(4),
+                                                        padding:
+                                                            EdgeInsets.all(4),
                                                         child: Text(winrate),
                                                       ),
                                                     ],
@@ -548,7 +675,7 @@ class _VotingPageState extends State<VotingPage> {
                           child: _teamBlock(
                             title: 'Твоя команда',
                             color: Colors.blue,
-                            teamWinrate: myTeamWinrates[0],
+                            teamWinrate: myTeamRadarValues.isNotEmpty ? myTeamRadarValues[0] : 0.0,
                             players: const [], // не используем
                           ),
                         ),
@@ -558,7 +685,7 @@ class _VotingPageState extends State<VotingPage> {
                           child: _teamBlock(
                             title: 'Соперник',
                             color: Colors.red,
-                            teamWinrate: enemyTeamWinrates[0],
+                            teamWinrate: enemyTeamRadarValues.isNotEmpty ? enemyTeamRadarValues[0] : 0.0,
                             players: const [], // не используем
                           ),
                         ),
