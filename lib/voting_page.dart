@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:faceitstats/backend/schema/structs/match_details.dart';
 import 'dart:convert'; // Added for jsonDecode
 import 'package:http/http.dart' as http; // Added for http
+import 'package:faceitstats/service/saved_data.dart';
 
 class VotingPage extends StatefulWidget {
   const VotingPage({super.key});
@@ -199,10 +200,21 @@ class _VotingPageState extends State<VotingPage> {
                       children: List.generate(maps.length, (i) {
                         final mapName = maps[i];
                         // Получаем реальные списки игроков
-                        final myTeamName = match.teams.isNotEmpty ? match.teams[0] : '';
-                        final enemyTeamName = match.teams.length > 1 ? match.teams[1] : '';
-                        final myTeamPlayers = teamPlayersMap[myTeamName] ?? [];
-                        final enemyTeamPlayers = teamPlayersMap[enemyTeamName] ?? [];
+                        String myTeamName = '';
+                        String enemyTeamName = '';
+                        List<String> myTeamPlayers = [];
+                        List<String> enemyTeamPlayers = [];
+                        final myNick = SavedData.playerInfo?.nick;
+                        for (final team in match.teams) {
+                          final players = teamPlayersMap[team] ?? [];
+                          if (players.contains(myNick)) {
+                            myTeamName = team;
+                            myTeamPlayers = players;
+                          } else {
+                            enemyTeamName = team;
+                            enemyTeamPlayers = players;
+                          }
+                        }
 
                         // Подсчёт средних значений для своей команды
                         num myTeamTotalGames = 0;
