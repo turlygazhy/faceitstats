@@ -198,18 +198,47 @@ class _VotingPageState extends State<VotingPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: List.generate(maps.length, (i) {
                         final mapName = maps[i];
-                        // Примерные данные для команд
-                        final myTeamGames = 10 + i * 2;
-                        final myTeamWins = 6 + i;
-                        final myTeamWinrate = myTeamGames > 0 ? myTeamWins / myTeamGames : 0.0;
-                        final enemyTeamGames = 12 + i * 2;
-                        final enemyTeamWins = 8 + i;
-                        final enemyTeamWinrate = enemyTeamGames > 0 ? enemyTeamWins / enemyTeamGames : 0.0;
                         // Получаем реальные списки игроков
                         final myTeamName = match.teams.isNotEmpty ? match.teams[0] : '';
                         final enemyTeamName = match.teams.length > 1 ? match.teams[1] : '';
-                        final myTeamPlayers = (match.teamPlayers ?? const {})[myTeamName] ?? [];
-                        final enemyTeamPlayers = (match.teamPlayers ?? const {})[enemyTeamName] ?? [];
+                        final myTeamPlayers = teamPlayersMap[myTeamName] ?? [];
+                        final enemyTeamPlayers = teamPlayersMap[enemyTeamName] ?? [];
+
+                        // Подсчёт средних значений для своей команды
+                        num myTeamTotalGames = 0;
+                        num myTeamTotalWins = 0;
+                        int myTeamPlayersWithStats = 0;
+                        for (final player in myTeamPlayers) {
+                          final mapStats = _playerMapStatsCache[player]?[maps[i]];
+                          if (mapStats != null) {
+                            final matches = mapStats['matches'] ?? 0;
+                            final winrate = mapStats['winrate'] ?? 0.0;
+                            myTeamTotalGames += matches;
+                            myTeamTotalWins += (matches * winrate).toInt();
+                            myTeamPlayersWithStats++;
+                          }
+                        }
+                        final myTeamGames = myTeamPlayersWithStats > 0 ? (myTeamTotalGames / myTeamPlayersWithStats).toInt() : 0;
+                        final myTeamWins = myTeamTotalWins.toInt();
+                        final myTeamWinrate = myTeamTotalGames > 0 ? myTeamTotalWins / myTeamTotalGames : 0.0;
+
+                        // Подсчёт средних значений для соперника
+                        num enemyTeamTotalGames = 0;
+                        num enemyTeamTotalWins = 0;
+                        int enemyTeamPlayersWithStats = 0;
+                        for (final player in enemyTeamPlayers) {
+                          final mapStats = _playerMapStatsCache[player]?[maps[i]];
+                          if (mapStats != null) {
+                            final matches = mapStats['matches'] ?? 0;
+                            final winrate = mapStats['winrate'] ?? 0.0;
+                            enemyTeamTotalGames += matches;
+                            enemyTeamTotalWins += (matches * winrate).toInt();
+                            enemyTeamPlayersWithStats++;
+                          }
+                        }
+                        final enemyTeamGames = enemyTeamPlayersWithStats > 0 ? (enemyTeamTotalGames / enemyTeamPlayersWithStats).toInt() : 0;
+                        final enemyTeamWins = enemyTeamTotalWins.toInt();
+                        final enemyTeamWinrate = enemyTeamTotalGames > 0 ? enemyTeamTotalWins / enemyTeamTotalGames : 0.0;
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Column(
