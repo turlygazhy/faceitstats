@@ -59,7 +59,12 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: LoadingPageWidget.routeName,
           path: LoadingPageWidget.routePath,
           builder: (context, params) => LoadingPageWidget(),
-        )
+        ),
+        FFRoute(
+          name: VotingPage.routeName,
+          path: VotingPage.routePath,
+          builder: (context, params) => VotingPage(),
+        ),
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
 
