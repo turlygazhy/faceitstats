@@ -53,4 +53,30 @@ class FaceitApi {
     var matchBody = jsonDecode(matchResp.body);
     return matchBody.toString();
   }
+
+  // Получить статистику по картам для игрока: сколько матчей и winrate по каждой карте
+  static Future<Map<String, Map<String, dynamic>>> getPlayerMapStats(
+      String playerId) async {
+    final resp = await http.get(
+      Uri.parse('https://open.faceit.com/data/v4/players/$playerId/stats/cs2'),
+      headers: {'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'},
+    );
+    final body = jsonDecode(resp.body);
+    final List<dynamic> segments = body['segments'] ?? [];
+    final Map<String, Map<String, dynamic>> result = {};
+    for (final seg in segments) {
+      if (seg['mode'] == '5v5' && seg['label'] != null) {
+        final mapName = seg['label'];
+        final stats = seg['stats'] ?? {};
+        final matches = int.tryParse(stats['Matches'] ?? '0') ?? 0;
+        final wins = int.tryParse(stats['Wins'] ?? '0') ?? 0;
+        final winrate = matches > 0 ? wins / matches : 0.0;
+        result[mapName] = {
+          'matches': matches,
+          'winrate': winrate,
+        };
+      }
+    }
+    return result;
+  }
 }
