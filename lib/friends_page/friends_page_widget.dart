@@ -175,6 +175,46 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                                 ),
                                 child: Row(
                                   children: [
+                                    Container(
+                                      width: 32.0,
+                                      height: 32.0,
+                                      decoration: BoxDecoration(
+                                        color: ColorUtil.getColor(playerInfoItem.lvl),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Align(
+                                        alignment: AlignmentDirectional(0.0, 0.0),
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8.0),
+                                          child: Text(
+                                            valueOrDefault<String>(
+                                              playerInfoItem.lvl.toString(),
+                                              '-',
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            style: FlutterFlowTheme.of(context)
+                                                .bodySmall
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(context)
+                                                            .bodySmall
+                                                            .fontStyle,
+                                                  ),
+                                                  color: Colors.white,
+                                                  letterSpacing: 0.0,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(context)
+                                                          .bodySmall
+                                                          .fontStyle,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 12.0),
                                     Expanded(
                                       child: Text(
                                         valueOrDefault<String>(
@@ -215,61 +255,6 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                                 controller: _model.paginatedDataTableController,
                                 data: playerInfo,
                                 columnsBuilder: (onSortChanged) => [
-                                  DataColumn2(
-                                    label: DefaultTextStyle.merge(
-                                      softWrap: true,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          InkWell(
-                                            splashColor: Colors.transparent,
-                                            focusColor: Colors.transparent,
-                                            hoverColor: Colors.transparent,
-                                            highlightColor: Colors.transparent,
-                                            onTap: () async {
-                                              _model.sortedBy = SortedBy.lvl;
-                                              safeSetState(() {});
-                                            },
-                                            child: Text(
-                                              'lvl',
-                                              style: FlutterFlowTheme.of(context)
-                                                  .labelLarge
-                                                  .override(
-                                                    font: GoogleFonts.inter(
-                                                      fontWeight: FontWeight.bold,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(context)
-                                                              .labelLarge
-                                                              .fontStyle,
-                                                    ),
-                                                    color: _model.sortedBy ==
-                                                            SortedBy.lvl
-                                                        ? Color(0xFFFF6600)
-                                                        : FlutterFlowTheme.of(context)
-                                                            .primaryBackground,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(context)
-                                                            .labelLarge
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ),
-                                          if (_model.sortedBy == SortedBy.lvl)
-                                            Padding(
-                                              padding: EdgeInsetsDirectional.fromSTEB(
-                                                  8.0, 0.0, 0.0, 0.0),
-                                              child: Icon(
-                                                Icons.sort,
-                                                color: Color(0xFFFF6600),
-                                                size: 16.0,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
                                   DataColumn2(
                                     label: DefaultTextStyle.merge(
                                       softWrap: true,
@@ -555,45 +540,6 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                                         : Color(0xFF222222),
                                   ),
                                   cells: [
-                                    Container(
-                                      width: 32.0,
-                                      height: 32.0,
-                                      decoration: BoxDecoration(
-                                        color: ColorUtil.getColor(playerInfoItem.lvl),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Align(
-                                        alignment: AlignmentDirectional(0.0, 0.0),
-                                        child: Padding(
-                                          padding: EdgeInsets.all(8.0),
-                                          child: Text(
-                                            valueOrDefault<String>(
-                                              playerInfoItem.lvl.toString(),
-                                              '-',
-                                            ),
-                                            textAlign: TextAlign.center,
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.inter(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Colors.white,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
                                     Text(
                                       valueOrDefault<String>(
                                         playerInfoItem.elo.toString(),
