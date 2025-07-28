@@ -29,7 +29,7 @@ List<PlayerInfoStruct> getFriendsInfo(SortedBy sortBy) {
       case SortedBy.KD:
         return (b.kd ?? 0).compareTo(a.kd ?? 0);
       case SortedBy.AverageKills:
-        return (b.averageKills ?? 0).compareTo(a.averageKills ?? 0);
+        return (b.adr ?? 0).compareTo(a.adr ?? 0);
     }
   });
 

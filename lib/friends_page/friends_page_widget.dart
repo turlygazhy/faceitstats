@@ -602,7 +602,7 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                             ),
                             Text(
                               valueOrDefault<String>(
-                                functions.makePercent(playerInfoItem.winRate),
+                                "${playerInfoItem.winRate.round()}%",
                                 '-',
                               ),
                               textAlign: TextAlign.center,
@@ -652,7 +652,7 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                             ),
                             Text(
                               valueOrDefault<String>(
-                                playerInfoItem.averageKills.toString(),
+                                playerInfoItem.adr.toString(),
                                 '-',
                               ),
                               textAlign: TextAlign.center,
