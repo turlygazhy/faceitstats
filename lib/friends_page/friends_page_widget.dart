@@ -139,6 +139,7 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                                 ),
                                 child: Row(
                                   children: [
+                                    SizedBox(width: 44.0),
                                     Text(
                                       'nick',
                                       style: FlutterFlowTheme.of(context)
