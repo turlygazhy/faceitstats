@@ -1,3 +1,5 @@
+import 'package:faceitstats/service/color_util.dart';
+
 import '/backend/schema/enums/enums.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_data_table.dart';
@@ -440,7 +442,7 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                                       safeSetState(() {});
                                     },
                                     child: Text(
-                                      'AverageKills',
+                                      'ADR',
                                       style: FlutterFlowTheme.of(context)
                                           .labelLarge
                                           .override(
@@ -493,7 +495,7 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                               width: 32.0,
                               height: 32.0,
                               decoration: BoxDecoration(
-                                color: Color(0xFFFF6600),
+                                color: ColorUtil.getColor(playerInfoItem.lvl),
                                 shape: BoxShape.circle,
                               ),
                               child: Align(
