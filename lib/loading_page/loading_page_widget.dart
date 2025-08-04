@@ -35,7 +35,7 @@ class _LoadingPageWidgetState extends State<LoadingPageWidget> {
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       await actions.firstInit();
 
-      context.pushNamed(FriendsPageWidget.routeName);
+      context.pushNamed(VotingPage.routeName);
     });
   }
 

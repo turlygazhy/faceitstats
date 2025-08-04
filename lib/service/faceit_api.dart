@@ -1,6 +1,8 @@
 import 'package:faceitstats/backend/schema/structs/player_info_struct.dart';
+import 'package:faceitstats/service/saved_data.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:faceitstats/backend/schema/structs/match_details.dart';
 
 class FaceitApi {
   static Future<List<PlayerInfoStruct>> getFriendsInfo() async {
@@ -12,6 +14,7 @@ class FaceitApi {
     );
     final body = jsonDecode(userResp.body);
     final playerInfo = await parsePlayerInfoStruct(body);
+        SavedData.playerInfo = playerInfo;
     result.add(playerInfo);
 
     var friends = jsonDecode(userResp.body)['friends_ids'];

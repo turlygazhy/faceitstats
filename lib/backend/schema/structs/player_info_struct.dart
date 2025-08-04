@@ -8,6 +8,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 
 class PlayerInfoStruct extends BaseStruct {
   PlayerInfoStruct({
+    String? id,
     String? nick,
     int? lvl,
     int? elo,
@@ -15,13 +16,21 @@ class PlayerInfoStruct extends BaseStruct {
     double? winRate,
     double? kd,
     double? adr,
-  })  : _nick = nick,
+  })  : _id = id,
+        _nick = nick,
         _lvl = lvl,
         _elo = elo,
         _matches = matches,
         _winRate = winRate,
         _kd = kd,
         this._adr = adr;
+
+  // "id" field.
+  String? _id;
+  String get id => _id ?? '';
+  set id(String? val) => _id = val;
+
+  bool hasId() => _id != null;
 
   // "nick" field.
   String? _nick;
