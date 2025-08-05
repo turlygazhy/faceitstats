@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:faceitstats/service/faceit_api.dart';
+import 'package:faceitstats/controller/service/faceit_api.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:faceitstats/backend/schema/structs/match_details.dart';
+import 'package:faceitstats/model/schema/structs/match_details.dart';
 import 'dart:convert'; // Added for jsonDecode
 import 'package:http/http.dart' as http; // Added for http
-import 'package:faceitstats/service/saved_data.dart';
-import 'package:faceitstats/service/stats_helper.dart';
+import 'package:faceitstats/controller/service/saved_data.dart';
+import 'package:faceitstats/controller/service/stats_helper.dart';
 import 'package:go_router/go_router.dart';
 
 class VotingPage extends StatefulWidget {

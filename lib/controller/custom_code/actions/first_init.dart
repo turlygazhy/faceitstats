@@ -1,8 +1,8 @@
 // Automatic FlutterFlow imports
-import 'package:faceitstats/service/faceit_api.dart';
-import 'package:faceitstats/service/saved_data.dart';
+import 'package:faceitstats/controller/service/faceit_api.dart';
+import 'package:faceitstats/controller/service/saved_data.dart';
 
-import '/backend/schema/structs/index.dart';
+import '../../../model/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'index.dart'; // Imports other custom actions

@@ -1,8 +1,8 @@
-import 'package:faceitstats/service/color_util.dart';
+import 'package:faceitstats/controller/service/color_util.dart';
 
-import '/backend/schema/enums/enums.dart';
-import '/backend/schema/structs/index.dart';
-import '/dashboard_page/dashboard_page_widget.dart';
+import '../../model/schema/enums/enums.dart';
+import '../../model/schema/structs/index.dart';
+import '../dashboard_page/dashboard_page_widget.dart';
 import '/flutter_flow/flutter_flow_data_table.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';

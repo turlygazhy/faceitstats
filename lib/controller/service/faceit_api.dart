@@ -1,8 +1,8 @@
-import 'package:faceitstats/backend/schema/structs/player_info_struct.dart';
-import 'package:faceitstats/service/saved_data.dart';
+import 'package:faceitstats/model/schema/structs/player_info_struct.dart';
+import 'package:faceitstats/controller/service/saved_data.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:faceitstats/backend/schema/structs/match_details.dart';
+import 'package:faceitstats/model/schema/structs/match_details.dart';
 
 class FaceitApi {
   static Future<List<PlayerInfoStruct>> getFriendsInfo() async {
