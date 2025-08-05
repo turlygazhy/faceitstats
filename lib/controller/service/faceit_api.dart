@@ -59,6 +59,7 @@ class FaceitApi {
       adr = double.tryParse(lifetime['ADR']?.toString() ?? '') ?? 0.0;
     }
     return PlayerInfoStruct(
+      id: playerId,
       nick: body['nickname'],
       lvl: cs2['skill_level'],
       elo: cs2['faceit_elo'],
