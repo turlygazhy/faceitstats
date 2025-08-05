@@ -227,11 +227,11 @@ class _DashboardPageWidgetState extends State<DashboardPageWidget> {
                                     color: Color(0xFFFF6600).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(12.0),
                                   ),
-                                  child: Icon(
-                                    Icons.how_to_vote,
-                                    color: Color(0xFFFF6600),
-                                    size: 32.0,
-                                  ),
+                                                                     child: Icon(
+                                     Icons.analytics,
+                                     color: Color(0xFFFF6600),
+                                     size: 32.0,
+                                   ),
                                 ),
                                 SizedBox(width: 16.0),
                                 Expanded(
@@ -240,37 +240,37 @@ class _DashboardPageWidgetState extends State<DashboardPageWidget> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text(
-                                        'Голосование',
-                                        style: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .override(
-                                              font: GoogleFonts.interTight(
-                                                fontWeight: FontWeight.bold,
-                                                fontStyle: FlutterFlowTheme.of(context)
-                                                    .headlineSmall
-                                                    .fontStyle,
-                                              ),
-                                              color: Color(0xFFFFFFFF),
-                                              letterSpacing: 0.5,
-                                            ),
-                                      ),
-                                      SizedBox(height: 4.0),
-                                      Text(
-                                        'Голосование за карты',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.interTight(
-                                                fontWeight: FontWeight.w400,
-                                                fontStyle: FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .fontStyle,
-                                              ),
-                                              color: Color(0xFFCCCCCC),
-                                              letterSpacing: 0.2,
-                                            ),
-                                      ),
+                                                                             Text(
+                                         'Детали матча',
+                                         style: FlutterFlowTheme.of(context)
+                                             .headlineSmall
+                                             .override(
+                                               font: GoogleFonts.interTight(
+                                                 fontWeight: FontWeight.bold,
+                                                 fontStyle: FlutterFlowTheme.of(context)
+                                                     .headlineSmall
+                                                     .fontStyle,
+                                               ),
+                                               color: Color(0xFFFFFFFF),
+                                               letterSpacing: 0.5,
+                                             ),
+                                       ),
+                                       SizedBox(height: 4.0),
+                                       Text(
+                                         'Статистика последнего матча',
+                                         style: FlutterFlowTheme.of(context)
+                                             .bodyMedium
+                                             .override(
+                                               font: GoogleFonts.interTight(
+                                                 fontWeight: FontWeight.w400,
+                                                 fontStyle: FlutterFlowTheme.of(context)
+                                                     .bodyMedium
+                                                     .fontStyle,
+                                               ),
+                                               color: Color(0xFFCCCCCC),
+                                               letterSpacing: 0.2,
+                                             ),
+                                       ),
                                     ],
                                   ),
                                 ),
