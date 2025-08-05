@@ -13,7 +13,7 @@ class FaceitApi {
       headers: {'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'},
     );
     final body = jsonDecode(userResp.body);
-    var playerInfo = parsePlayerInfoStruct(body);
+    final playerInfo = await parsePlayerInfoStruct(body);
     SavedData.playerInfo = playerInfo;
     result.add(playerInfo);
 
@@ -26,22 +26,73 @@ class FaceitApi {
         },
       );
       final friendBody = jsonDecode(friendResp.body);
-      result.add(parsePlayerInfoStruct(friendBody));
+      final friendInfo = await parsePlayerInfoStruct(friendBody);
+      result.add(friendInfo);
     }
     return result;
   }
 
-  static PlayerInfoStruct parsePlayerInfoStruct(Map<String, dynamic> body) {
+  static Future<PlayerInfoStruct> parsePlayerInfoStruct(
+      Map<String, dynamic> body) async {
     var cs2 = body['games']['cs2'];
+    final playerId = body['player_id'];
+    int matches = 0;
+    double winRate = 0;
+    double kd = 0;
+    double adr = 0;
+    if (playerId != null) {
+      final statsResp = await http.get(
+        Uri.parse(
+            'https://open.faceit.com/data/v4/players/$playerId/stats/cs2'),
+        headers: {
+          'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'
+        },
+      );
+      final statsBody = jsonDecode(statsResp.body);
+      final lifetime = statsBody['lifetime'] ?? {};
+      matches = int.tryParse(lifetime['Matches']?.toString() ?? '') ?? 0;
+      winRate = double.tryParse(lifetime['Win Rate %']?.toString() ?? '') ?? 0;
+      // Если winRate > 100, делим на 100 (API иногда возвращает 4700 вместо 47)
+      if (winRate > 100) winRate = winRate / 100;
+      kd =
+          double.tryParse(lifetime['Average K/D Ratio']?.toString() ?? '') ?? 0;
+      adr = double.tryParse(lifetime['ADR']?.toString() ?? '') ?? 0.0;
+    }
     return PlayerInfoStruct(
-        id: body['player_id'],
-        nick: body['nickname'],
-        lvl: cs2['skill_level'],
-        elo: cs2['faceit_elo'],
-        matches: 0,
-        winRate: 0,
-        kd: 0,
-        averageKills: 0);
+      nick: body['nickname'],
+      lvl: cs2['skill_level'],
+      elo: cs2['faceit_elo'],
+      matches: matches,
+      winRate: winRate,
+      kd: kd,
+      adr: adr,
+    );
+  }
+
+  // Получить статистику по картам для игрока: сколько матчей и winrate по каждой карте
+  static Future<Map<String, Map<String, dynamic>>> getPlayerMapStats(
+      String playerId) async {
+    final resp = await http.get(
+      Uri.parse('https://open.faceit.com/data/v4/players/$playerId/stats/cs2'),
+      headers: {'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'},
+    );
+    final body = jsonDecode(resp.body);
+    final List<dynamic> segments = body['segments'] ?? [];
+    final Map<String, Map<String, dynamic>> result = {};
+    for (final seg in segments) {
+      if (seg['mode'] == '5v5' && seg['label'] != null) {
+        final mapName = seg['label'];
+        final stats = seg['stats'] ?? {};
+        final matches = int.tryParse(stats['Matches'] ?? '0') ?? 0;
+        final wins = int.tryParse(stats['Wins'] ?? '0') ?? 0;
+        final winrate = matches > 0 ? wins / matches : 0.0;
+        result[mapName] = {
+          'matches': matches,
+          'winrate': winrate,
+        };
+      }
+    }
+    return result;
   }
 
   static Future<MatchDetails> getLastMatchDetails() async {
@@ -97,7 +148,7 @@ class FaceitApi {
     }
     final date = DateTime.tryParse(matchBody['started_at']?.toString() ?? '') ??
         DateTime.now();
-    final playerStats = matchBody['stats'] ?? {};//todo
+    final playerStats = matchBody['stats'] ?? {}; //todo
     final statusRaw = matchBody['status'];
     String status;
     if (statusRaw is List) {
@@ -114,7 +165,10 @@ class FaceitApi {
     if (teamsRaw is Map) {
       teamsRaw.forEach((key, value) {
         final teamName = value['name'] as String? ?? key;
-        final players = (value['roster'] as List?)?.map((p) => p['nickname'] as String? ?? '').toList() ?? [];
+        final players = (value['roster'] as List?)
+                ?.map((p) => p['nickname'] as String? ?? '')
+                .toList() ??
+            [];
         teamPlayers[teamName] = players;
       });
     }
@@ -128,31 +182,5 @@ class FaceitApi {
       status: status,
       teamPlayers: teamPlayers,
     );
-  }
-
-  // Получить статистику по картам для игрока: сколько матчей и winrate по каждой карте
-  static Future<Map<String, Map<String, dynamic>>> getPlayerMapStats(
-      String playerId) async {
-    final resp = await http.get(
-      Uri.parse('https://open.faceit.com/data/v4/players/$playerId/stats/cs2'),
-      headers: {'Authorization': 'Bearer 5327de47-8da4-48e5-bc86-988b09833474'},
-    );
-    final body = jsonDecode(resp.body);
-    final List<dynamic> segments = body['segments'] ?? [];
-    final Map<String, Map<String, dynamic>> result = {};
-    for (final seg in segments) {
-      if (seg['mode'] == '5v5' && seg['label'] != null) {
-        final mapName = seg['label'];
-        final stats = seg['stats'] ?? {};
-        final matches = int.tryParse(stats['Matches'] ?? '0') ?? 0;
-        final wins = int.tryParse(stats['Wins'] ?? '0') ?? 0;
-        final winrate = matches > 0 ? wins / matches : 0.0;
-        result[mapName] = {
-          'matches': matches,
-          'winrate': winrate,
-        };
-      }
-    }
-    return result;
   }
 }

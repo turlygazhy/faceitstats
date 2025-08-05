@@ -15,7 +15,7 @@ class PlayerInfoStruct extends BaseStruct {
     int? matches,
     double? winRate,
     double? kd,
-    double? averageKills,
+    double? adr,
   })  : _id = id,
         _nick = nick,
         _lvl = lvl,
@@ -23,7 +23,7 @@ class PlayerInfoStruct extends BaseStruct {
         _matches = matches,
         _winRate = winRate,
         _kd = kd,
-        _averageKills = averageKills;
+        this._adr = adr;
 
   // "id" field.
   String? _id;
@@ -85,14 +85,14 @@ class PlayerInfoStruct extends BaseStruct {
   bool hasKd() => _kd != null;
 
   // "AverageKills" field.
-  double? _averageKills;
-  double get averageKills => _averageKills ?? 0.0;
-  set averageKills(double? val) => _averageKills = val;
+  double? _adr;
+  double get adr => _adr ?? 0.0;
+  set adr(double? val) => _adr = val;
 
   void incrementAverageKills(double amount) =>
-      averageKills = averageKills + amount;
+      adr = adr + amount;
 
-  bool hasAverageKills() => _averageKills != null;
+  bool hasAverageKills() => _adr != null;
 
   static PlayerInfoStruct fromMap(Map<String, dynamic> data) =>
       PlayerInfoStruct(
@@ -102,7 +102,7 @@ class PlayerInfoStruct extends BaseStruct {
         matches: castToType<int>(data['Matches']),
         winRate: castToType<double>(data['WinRate']),
         kd: castToType<double>(data['KD']),
-        averageKills: castToType<double>(data['AverageKills']),
+        adr: castToType<double>(data['AverageKills']),
       );
 
   static PlayerInfoStruct? maybeFromMap(dynamic data) => data is Map
@@ -116,7 +116,7 @@ class PlayerInfoStruct extends BaseStruct {
         'Matches': _matches,
         'WinRate': _winRate,
         'KD': _kd,
-        'AverageKills': _averageKills,
+        'AverageKills': _adr,
       }.withoutNulls;
 
   @override
@@ -146,7 +146,7 @@ class PlayerInfoStruct extends BaseStruct {
           ParamType.double,
         ),
         'AverageKills': serializeParam(
-          _averageKills,
+          _adr,
           ParamType.double,
         ),
       }.withoutNulls;
@@ -183,7 +183,7 @@ class PlayerInfoStruct extends BaseStruct {
           ParamType.double,
           false,
         ),
-        averageKills: deserializeParam(
+        adr: deserializeParam(
           data['AverageKills'],
           ParamType.double,
           false,
@@ -202,12 +202,12 @@ class PlayerInfoStruct extends BaseStruct {
         matches == other.matches &&
         winRate == other.winRate &&
         kd == other.kd &&
-        averageKills == other.averageKills;
+        adr == other.adr;
   }
 
   @override
   int get hashCode => const ListEquality()
-      .hash([nick, lvl, elo, matches, winRate, kd, averageKills]);
+      .hash([nick, lvl, elo, matches, winRate, kd, adr]);
 }
 
 PlayerInfoStruct createPlayerInfoStruct({
@@ -226,5 +226,5 @@ PlayerInfoStruct createPlayerInfoStruct({
       matches: matches,
       winRate: winRate,
       kd: kd,
-      averageKills: averageKills,
+      adr: averageKills,
     );
