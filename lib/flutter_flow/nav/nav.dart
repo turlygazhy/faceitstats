@@ -16,6 +16,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'serialization_util.dart';
 
 import '/index.dart';
+import '/dashboard_page/dashboard_page_widget.dart';
 
 export 'package:go_router/go_router.dart';
 export 'serialization_util.dart';
@@ -49,6 +50,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: '_initialize',
           path: '/',
           builder: (context, _) => LoadingPageWidget(),
+        ),
+        FFRoute(
+          name: DashboardPageWidget.routeName,
+          path: DashboardPageWidget.routePath,
+          builder: (context, params) => DashboardPageWidget(),
         ),
         FFRoute(
           name: FriendsPageWidget.routeName,

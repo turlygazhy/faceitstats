@@ -6,6 +6,7 @@ import 'dart:convert'; // Added for jsonDecode
 import 'package:http/http.dart' as http; // Added for http
 import 'package:faceitstats/service/saved_data.dart';
 import 'package:faceitstats/service/stats_helper.dart';
+import 'package:go_router/go_router.dart';
 
 class VotingPage extends StatefulWidget {
   const VotingPage({super.key});
@@ -60,7 +61,15 @@ class _VotingPageState extends State<VotingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Предпросмотр матча')),
+      appBar: AppBar(
+        title: const Text('Предпросмотр матча'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            context.pushNamed('DashboardPage');
+          },
+        ),
+      ),
       body: FutureBuilder<MatchDetails>(
         future: FaceitApi.getLastMatchDetails(),
         builder: (context, snapshot) {

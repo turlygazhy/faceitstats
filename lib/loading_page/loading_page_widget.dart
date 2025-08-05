@@ -4,6 +4,7 @@ import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
+import '/dashboard_page/dashboard_page_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -31,12 +32,12 @@ class _LoadingPageWidgetState extends State<LoadingPageWidget> {
     super.initState();
     _model = createModel(context, () => LoadingPageModel());
 
-    // On page load action.
-    SchedulerBinding.instance.addPostFrameCallback((_) async {
-      await actions.firstInit();
+          // On page load action.
+      SchedulerBinding.instance.addPostFrameCallback((_) async {
+        await actions.firstInit();
 
-      context.pushNamed(VotingPage.routeName);
-    });
+        context.pushNamed('DashboardPage');
+      });
   }
 
   @override

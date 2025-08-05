@@ -2,6 +2,7 @@ import 'package:faceitstats/service/color_util.dart';
 
 import '/backend/schema/enums/enums.dart';
 import '/backend/schema/structs/index.dart';
+import '/dashboard_page/dashboard_page_widget.dart';
 import '/flutter_flow/flutter_flow_data_table.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -72,24 +73,43 @@ class _FriendsPageWidgetState extends State<FriendsPageWidget> {
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'FRIENDS',
-                          style: FlutterFlowTheme.of(context)
-                              .headlineMedium
-                              .override(
-                                font: GoogleFonts.interTight(
-                                  fontWeight: FontWeight.bold,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .headlineMedium
-                                      .fontStyle,
-                                ),
-                                color: Color(0xFFFF6600),
-                                letterSpacing: 0.0,
-                                fontWeight: FontWeight.bold,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .headlineMedium
-                                    .fontStyle,
+                        Row(
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            FlutterFlowIconButton(
+                              borderRadius: 8.0,
+                              buttonSize: 40.0,
+                              fillColor: Color(0xFF333333),
+                              icon: Icon(
+                                Icons.arrow_back,
+                                color: Color(0xFFCCCCCC),
+                                size: 20.0,
                               ),
+                              onPressed: () {
+                                context.pushNamed('DashboardPage');
+                              },
+                            ),
+                            SizedBox(width: 12.0),
+                            Text(
+                              'FRIENDS',
+                              style: FlutterFlowTheme.of(context)
+                                  .headlineMedium
+                                  .override(
+                                    font: GoogleFonts.interTight(
+                                      fontWeight: FontWeight.bold,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .headlineMedium
+                                          .fontStyle,
+                                    ),
+                                    color: Color(0xFFFF6600),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FontWeight.bold,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .headlineMedium
+                                        .fontStyle,
+                                  ),
+                            ),
+                          ],
                         ),
                         FlutterFlowIconButton(
                           borderRadius: 8.0,
