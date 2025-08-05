@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:faceitstats/controller/service/saved_data.dart';
 import 'package:faceitstats/controller/service/stats_helper.dart';
 
-class VotingController extends ChangeNotifier {
+class MatchDetailsController extends ChangeNotifier {
   // Временные данные для примера
   final List<String> maps = [
     'Mirage',

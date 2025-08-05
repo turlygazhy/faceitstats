@@ -213,7 +213,7 @@ class _DashboardPageWidgetState extends State<DashboardPageWidget> {
                         ),
                         child: InkWell(
                           onTap: () {
-                            context.pushNamed('VotingPage');
+                            context.pushNamed('MatchDetailsPage');
                           },
                           child: Padding(
                             padding: EdgeInsets.all(20.0),

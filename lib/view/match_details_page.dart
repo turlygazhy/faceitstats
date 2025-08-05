@@ -2,25 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:faceitstats/controller/voting_controller.dart';
+import 'package:faceitstats/controller/match_details_controller.dart';
 
-class VotingPage extends StatefulWidget {
-  const VotingPage({super.key});
+class MatchDetailsPage extends StatefulWidget {
+  const MatchDetailsPage({super.key});
 
-  static String routeName = 'VotingPage';
-  static String routePath = '/votingPage';
+  static String routeName = 'MatchDetailsPage';
+  static String routePath = '/matchDetailsPage';
 
   @override
-  State<VotingPage> createState() => _VotingPageState();
+  State<MatchDetailsPage> createState() => _MatchDetailsPageState();
 }
 
-class _VotingPageState extends State<VotingPage> {
-  late VotingController _controller;
+class _MatchDetailsPageState extends State<MatchDetailsPage> {
+  late MatchDetailsController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = VotingController();
+    _controller = MatchDetailsController();
     _controller.loadMatchDetails();
   }
 
@@ -36,7 +36,7 @@ class _VotingPageState extends State<VotingPage> {
       value: _controller,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Предпросмотр матча'),
+          title: const Text('Детали матча'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
@@ -44,7 +44,7 @@ class _VotingPageState extends State<VotingPage> {
             },
           ),
         ),
-        body: Consumer<VotingController>(
+        body: Consumer<MatchDetailsController>(
           builder: (context, controller, child) {
             if (controller.isLoading) {
               return const Center(child: CircularProgressIndicator());
@@ -181,7 +181,7 @@ class _VotingPageState extends State<VotingPage> {
 
   Widget _buildMapCard(
     BuildContext context,
-    VotingController controller,
+    MatchDetailsController controller,
     String mapName,
     Map<String, dynamic> teamsInfo,
   ) {
@@ -386,7 +386,7 @@ class _VotingPageState extends State<VotingPage> {
 
   Widget _buildPlayersTable(
     BuildContext context,
-    VotingController controller,
+    MatchDetailsController controller,
     List<String> players,
     String mapName,
     Color borderColor,
@@ -505,4 +505,4 @@ class _VotingPageState extends State<VotingPage> {
       ),
     );
   }
-}
+} 
