@@ -169,7 +169,7 @@ class _DashboardPageWidgetState extends State<DashboardPageWidget> {
                                       ),
                                       SizedBox(height: 4.0),
                                       Text(
-                                        'Управление списком друзей',
+                                        'Статистика друзей',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -283,15 +283,103 @@ class _DashboardPageWidgetState extends State<DashboardPageWidget> {
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+                                             ),
+                       
+                       SizedBox(height: 16.0),
+                       
+                       // Voting Button
+                       Container(
+                         width: double.infinity,
+                         height: 120.0,
+                         decoration: BoxDecoration(
+                           color: Color(0xFF2A2A2A),
+                           borderRadius: BorderRadius.circular(16.0),
+                           border: Border.all(
+                             color: Color(0xFF444444),
+                             width: 1.0,
+                           ),
+                         ),
+                         child: InkWell(
+                           onTap: () {
+                             context.pushNamed('VotingPage');
+                           },
+                           child: Padding(
+                             padding: EdgeInsets.all(20.0),
+                             child: Row(
+                               mainAxisSize: MainAxisSize.max,
+                               children: [
+                                 Container(
+                                   width: 60.0,
+                                   height: 60.0,
+                                   decoration: BoxDecoration(
+                                     color: Color(0xFFFF6600).withOpacity(0.2),
+                                     borderRadius: BorderRadius.circular(12.0),
+                                   ),
+                                   child: Icon(
+                                     Icons.camera_alt,
+                                     color: Color(0xFFFF6600),
+                                     size: 32.0,
+                                   ),
+                                 ),
+                                 SizedBox(width: 16.0),
+                                 Expanded(
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     crossAxisAlignment: CrossAxisAlignment.start,
+                                     mainAxisAlignment: MainAxisAlignment.center,
+                                     children: [
+                                       Text(
+                                         'Голосование',
+                                         style: FlutterFlowTheme.of(context)
+                                             .headlineSmall
+                                             .override(
+                                               font: GoogleFonts.interTight(
+                                                 fontWeight: FontWeight.bold,
+                                                 fontStyle: FlutterFlowTheme.of(context)
+                                                     .headlineSmall
+                                                     .fontStyle,
+                                               ),
+                                               color: Color(0xFFFFFFFF),
+                                               letterSpacing: 0.5,
+                                             ),
+                                       ),
+                                       SizedBox(height: 4.0),
+                                       Text(
+                                         'Голосование за карты',
+                                         style: FlutterFlowTheme.of(context)
+                                             .bodyMedium
+                                             .override(
+                                               font: GoogleFonts.interTight(
+                                                 fontWeight: FontWeight.w400,
+                                                 fontStyle: FlutterFlowTheme.of(context)
+                                                     .bodyMedium
+                                                     .fontStyle,
+                                               ),
+                                               color: Color(0xFFCCCCCC),
+                                               letterSpacing: 0.2,
+                                             ),
+                                       ),
+                                     ],
+                                   ),
+                                 ),
+                                 Icon(
+                                   Icons.arrow_forward_ios,
+                                   color: Color(0xFF666666),
+                                   size: 20.0,
+                                 ),
+                               ],
+                             ),
+                           ),
+                         ),
+                       ),
+                     ],
+                   ),
+                 ),
+               ),
+             ],
+           ),
+         ),
+       ),
+     );
+   }
 } 
