@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:google_ml_kit/google_ml_kit.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:io';
 
@@ -22,8 +21,7 @@ class _VotingPageState extends State<VotingPage> {
   
   // Состояние фотографий
   List<File> _photos = [];
-  List<String> _recognizedWords = [];
-  bool _isProcessing = false;
+  List<String> _votingOptions = [];
   bool _showResults = false;
 
   @override
@@ -74,9 +72,9 @@ class _VotingPageState extends State<VotingPage> {
         _isTakingPhoto = false;
       });
 
-      // Если сделали две фотографии, начинаем обработку
+      // Если сделали две фотографии, показываем результаты
       if (_photos.length == 2) {
-        _processPhotos();
+        _showVotingResults();
       }
     } catch (e) {
       setState(() {
@@ -86,36 +84,18 @@ class _VotingPageState extends State<VotingPage> {
     }
   }
 
-  Future<void> _processPhotos() async {
+  void _showVotingResults() {
+    // Имитируем распознанные слова для демонстрации
     setState(() {
-      _isProcessing = true;
-    });
-
-    final textRecognizer = GoogleMlKit.vision.textRecognizer();
-    List<String> allWords = [];
-
-    try {
-      for (final photo in _photos) {
-        final inputImage = InputImage.fromFile(photo);
-        final recognizedText = await textRecognizer.processImage(inputImage);
-        
-        for (final block in recognizedText.blocks) {
-          for (final line in block.lines) {
-            for (final element in line.elements) {
-              allWords.add(element.text);
-            }
-          }
-        }
-      }
-    } catch (e) {
-      print('Ошибка распознавания текста: $e');
-    } finally {
-      await textRecognizer.close();
-    }
-
-    setState(() {
-      _recognizedWords = allWords;
-      _isProcessing = false;
+      _votingOptions = [
+        'de_dust2',
+        'de_mirage', 
+        'de_inferno',
+        'de_overpass',
+        'de_nuke',
+        'de_ancient',
+        'de_vertigo'
+      ];
       _showResults = true;
     });
   }
@@ -123,7 +103,7 @@ class _VotingPageState extends State<VotingPage> {
   void _resetVoting() {
     setState(() {
       _photos.clear();
-      _recognizedWords.clear();
+      _votingOptions.clear();
       _showResults = false;
     });
   }
@@ -276,34 +256,18 @@ class _VotingPageState extends State<VotingPage> {
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _isProcessing ? null : _processPhotos,
+                onPressed: _showVotingResults,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.orange,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                child: _isProcessing
-                    ? const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          Text('Обработка...'),
-                        ],
-                      )
-                    : const Text(
-                        'Распознать текст',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                child: const Text(
+                  'Показать карты для голосования',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ),
@@ -320,10 +284,10 @@ class _VotingPageState extends State<VotingPage> {
           // Заголовок
           Row(
             children: [
-              const Icon(Icons.text_fields, color: Colors.orange),
+              const Icon(Icons.map, color: Colors.orange),
               const SizedBox(width: 8),
               const Text(
-                'Распознанные слова',
+                'Карты для голосования',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -340,69 +304,47 @@ class _VotingPageState extends State<VotingPage> {
           
           const SizedBox(height: 16),
           
-          // Список слов
+          // Список карт
           Expanded(
-            child: _recognizedWords.isEmpty
-                ? const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.text_fields,
-                          size: 64,
-                          color: Colors.grey,
+            child: ListView.builder(
+              itemCount: _votingOptions.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.orange.shade100,
+                      child: Text(
+                        '${index + 1}',
+                        style: TextStyle(
+                          color: Colors.orange.shade800,
+                          fontWeight: FontWeight.bold,
                         ),
-                        SizedBox(height: 16),
-                        Text(
-                          'Текст не найден',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  )
-                : ListView.builder(
-                    itemCount: _recognizedWords.length,
-                    itemBuilder: (context, index) {
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: Colors.orange.shade100,
-                            child: Text(
-                              '${index + 1}',
-                              style: TextStyle(
-                                color: Colors.orange.shade800,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                    title: Text(
+                      _votingOptions[index],
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: IconButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Проголосовано за: ${_votingOptions[index]}'),
+                            backgroundColor: Colors.green,
                           ),
-                          title: Text(
-                            _recognizedWords[index],
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          trailing: IconButton(
-                            onPressed: () {
-                              // Здесь можно добавить логику для голосования
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Проголосовано за: ${_recognizedWords[index]}'),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.how_to_vote, color: Colors.orange),
-                            tooltip: 'Проголосовать',
-                          ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                      icon: const Icon(Icons.how_to_vote, color: Colors.orange),
+                      tooltip: 'Проголосовать',
+                    ),
                   ),
+                );
+              },
+            ),
           ),
         ],
       ),
