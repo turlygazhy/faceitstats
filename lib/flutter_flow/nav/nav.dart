@@ -18,6 +18,7 @@ import 'serialization_util.dart';
 import '/index.dart';
 import '../../view/dashboard_page/dashboard_page_widget.dart';
 import '../../view/match_details_page.dart';
+import '../../view/voting_page.dart';
 
 export 'package:go_router/go_router.dart';
 export 'serialization_util.dart';
@@ -71,6 +72,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: MatchDetailsPage.routeName,
           path: MatchDetailsPage.routePath,
           builder: (context, params) => MatchDetailsPage(),
+        ),
+        FFRoute(
+          name: VotingPage.routeName,
+          path: VotingPage.routePath,
+          builder: (context, params) => VotingPage(),
         ),
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );
