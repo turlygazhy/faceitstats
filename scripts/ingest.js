@@ -32,7 +32,7 @@ async function upsertPlayers(rows) {
 
 async function main() {
   // TODO: replace with your seed nickname(s) or store in Supabase config table
-  const seedNicknames = ['your_nickname_here'];
+  const seedNicknames = ['t_yera'];
 
   for (const nick of seedNicknames) {
     const { player, friends } = await fetchFriends(nick);

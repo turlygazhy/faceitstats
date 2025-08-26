@@ -56,11 +56,12 @@ FACEIT_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node ingest.js
 ## 4) Деплой Flutter Web на GitHub Pages
 
 Уже добавлен workflow: `.github/workflows/deploy_web.yml` — он:
-- собирает Flutter Web на пуш в ветку `main`
+- собирает Flutter Web на пуш в ветку `friends-web`
 - публикует содержимое `build/web` на GitHub Pages
 
 Что нужно сделать в GitHub:
 1. Settings → Pages → Source: установите «Deploy from a branch», Branch: `gh-pages` (или «GitHub Actions», если включено). Workflow сам создаст/обновит ветку `gh-pages`.
+2. Убедитесь, что ваша основная ветка называется `friends-web` (workflow настроен на эту ветку).
 2. Убедитесь, что в секции Pages отображается адрес вашего сайта.
 
 Локальная сборка Web (проверка перед пушем):
